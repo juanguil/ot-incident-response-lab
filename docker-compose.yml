@@ -12,6 +12,13 @@ services:
     build: .
     command: sleep infinity
     networks: { ot: { ipv4_address: 172.28.0.66 } }
+  suricata:
+    image: jasonish/suricata:7.0
+    network_mode: "service:plc"
+    depends_on: [plc]
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    volumes: ["./rules:/rules:ro", "./logs:/var/log/suricata"]
+    command: -i eth0 -k none -S /rules/local.rules --set app-layer.protocols.modbus.enabled=yes
 networks:
   ot:
     internal: true
