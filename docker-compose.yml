@@ -8,6 +8,10 @@ services:
     command: python hmi.py
     depends_on: [plc]
     networks: { ot: { ipv4_address: 172.28.0.20 } }
+  atacante:
+    build: .
+    command: sleep infinity
+    networks: { ot: { ipv4_address: 172.28.0.66 } }
 networks:
   ot:
     internal: true
