@@ -1,0 +1,15 @@
+services:
+  plc:
+    build: .
+    command: python plc.py
+    networks: { ot: { ipv4_address: 172.28.0.10 } }
+  hmi:
+    build: .
+    command: python hmi.py
+    depends_on: [plc]
+    networks: { ot: { ipv4_address: 172.28.0.20 } }
+networks:
+  ot:
+    internal: true
+    ipam:
+      config: [{ subnet: 172.28.0.0/24 }]
