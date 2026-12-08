@@ -2,7 +2,6 @@
 
 Laboratorio personal sobre un entorno simulado: se altera un parámetro de un PLC mediante Modbus/TCP, se detecta con Suricata y se gestiona la alerta desde una consola.
 
-![Consola de alertas](docs/consola.png)
 
 ## Escenario
 El PLC controla el nivel de un tanque: para la bomba al alcanzar el límite alto (70 %) y la arranca al bajar al 30 %. Un equipo no autorizado cambia ese límite a 120 %, con lo que la bomba no se detiene y el tanque llega al 100 %.
