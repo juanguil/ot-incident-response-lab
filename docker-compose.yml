@@ -19,7 +19,16 @@ services:
     cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
     volumes: ["./rules:/rules:ro", "./logs:/var/log/suricata"]
     command: -i eth0 -k none -S /rules/local.rules --set app-layer.protocols.modbus.enabled=yes
+  panel:
+    build: .
+    command: python panel.py
+    volumes: ["./logs:/logs:ro"]
+    ports: ["127.0.0.1:8080:8080"]
+    networks:
+      ot: { ipv4_address: 172.28.0.30 }
+      gestion: {}
 networks:
+  gestion: {}
   ot:
     internal: true
     ipam:

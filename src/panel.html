@@ -1,0 +1,38 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitorización OT: planta de agua</title>
+<style>
+body{margin:0;padding:24px;font:14px "IBM Plex Sans","Segoe UI",sans-serif;background:#e9edf0;color:#17232d}
+h1{font-size:20px;margin:0 0 4px}
+.proceso{display:flex;gap:16px;align-items:center;margin:16px 0}
+.tanque{width:48px;height:72px;border:2px solid #17232d;display:flex;align-items:flex-end}
+.tanque div{width:100%;background:#2d6f8e}
+.tabla{overflow-x:auto;background:#fff}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #d5dce1;white-space:nowrap}
+.Alta{color:#b3261e;font-weight:700}
+button{font:inherit;cursor:pointer}
+</style>
+<h1>Monitorización OT: planta de tratamiento de agua</h1>
+<div>Entorno simulado</div>
+<div class="proceso"><div class="tanque"><div id="agua"></div></div><div id="info">Sin conexión con el PLC</div></div>
+<div class="tabla"><table><thead><tr><th>Hora (UTC)<th>Severidad<th>Activo<th>Origen<th>Destino<th>Detección<th>Estado</tr></thead><tbody id="filas"></tbody></table></div>
+<script>
+async function actualizar(){
+  const d = await (await fetch('/datos')).json();
+  const p = d.proceso;
+  agua.style.height = (p ? p[0] : 0) + '%';
+  info.textContent = p ? `Nivel ${p[0]} %. Bomba ${p[1] ? 'en marcha' : 'parada'}. Límite alto ${p[2]} %.` : 'Sin conexión con el PLC';
+  filas.replaceChildren(...d.alertas.map(a => {
+    const tr = document.createElement('tr');
+    for (const k of ['hora','severidad','activo','origen','destino','regla']) {
+      const td = tr.insertCell(); td.textContent = a[k];
+      if (k === 'severidad') td.className = a[k];
+    }
+    const b = document.createElement('button'); b.textContent = a.estado;
+    b.onclick = async () => { await fetch('/estado', {method:'POST', body:a.id}); actualizar(); };
+    tr.insertCell().append(b);
+    return tr;
+  }));
+}
+setInterval(actualizar, 1000);
+</script></html>
